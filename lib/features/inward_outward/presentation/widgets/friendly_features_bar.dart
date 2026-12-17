@@ -33,7 +33,7 @@ class FriendlyFeaturesBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RoleGate(
-      minRole: AppRole.powerUser,
+      minRole: AppRole.generalUser,
       child: Wrap(
         spacing: 8,
         children: [

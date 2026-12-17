@@ -38,7 +38,7 @@ class EmployeeToolbar extends ConsumerWidget {
           ),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: FilledButton.icon(
             onPressed: () => EmployeeFormSlideover.show(context),
             icon: const Icon(Icons.add, size: 16),

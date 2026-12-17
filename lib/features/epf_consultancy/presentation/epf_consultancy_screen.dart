@@ -1,24 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/roles.dart';
 import '../../../core/utils/currency_formatting.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/stat_tile.dart';
+import '../../users/application/user_providers.dart';
 import '../application/epf_case_providers.dart';
 import 'widgets/epf_case_data_table.dart';
 import 'widgets/epf_case_toolbar.dart';
 import 'widgets/epf_reports_tab.dart';
 
 /// REQUIREMENTS.md §9.5.1 — EPF Consultancy dashboard + case register, and
-/// §9.5.9's Reports tab (Income and Statistics).
-class EpfConsultancyScreen extends StatefulWidget {
+/// §9.5.9's Reports tab (Income and Statistics). The Reports tab is
+/// Manager+ only ([AppRole.canViewEpfReports]); Power Users get the case
+/// register without a tab bar.
+class EpfConsultancyScreen extends ConsumerWidget {
   const EpfConsultancyScreen({super.key});
 
   @override
-  State<EpfConsultancyScreen> createState() => _EpfConsultancyScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(effectiveRoleProvider).canViewEpfReports) return const _CasesTab();
+    return const _CasesAndReportsTabs();
+  }
 }
 
-class _EpfConsultancyScreenState extends State<EpfConsultancyScreen> with SingleTickerProviderStateMixin {
+class _CasesAndReportsTabs extends StatefulWidget {
+  const _CasesAndReportsTabs();
+
+  @override
+  State<_CasesAndReportsTabs> createState() => _CasesAndReportsTabsState();
+}
+
+class _CasesAndReportsTabsState extends State<_CasesAndReportsTabs> with SingleTickerProviderStateMixin {
   late final TabController _tabController = TabController(length: 2, vsync: this);
 
   @override

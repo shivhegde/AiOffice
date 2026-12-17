@@ -84,18 +84,23 @@ class _RowActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Every active role can edit/delete employees; only the Salary
+    // shortcut stays Power User+, matching the Salary Details tab.
     return RoleGate(
-      minRole: AppRole.powerUser,
+      minRole: AppRole.generalUser,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            icon: const Icon(Icons.payments_outlined, size: 17),
-            tooltip: 'Salary details',
-            onPressed: () {
-              ref.read(salaryFilterProvider.notifier).state = SalaryFilterState.forEmployee(employee.id);
-              ref.read(employeesTabProvider.notifier).state = 1;
-            },
+          RoleGate(
+            minRole: AppRole.powerUser,
+            child: IconButton(
+              icon: const Icon(Icons.payments_outlined, size: 17),
+              tooltip: 'Salary details',
+              onPressed: () {
+                ref.read(salaryFilterProvider.notifier).state = SalaryFilterState.forEmployee(employee.id);
+                ref.read(employeesTabProvider.notifier).state = 1;
+              },
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 17),

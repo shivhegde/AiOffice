@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/currency_formatting.dart';
 import '../../../shared/widgets/stat_tile.dart';
 import '../../inward_outward/domain/io_document.dart';
+import '../../users/application/user_providers.dart';
 import '../application/dashboard_providers.dart';
 import 'widgets/activity_by_task_group_chart.dart';
 import 'widgets/needs_attention_card.dart';
@@ -22,6 +23,9 @@ class DashboardScreen extends ConsumerWidget {
     final activityAsync = ref.watch(activityByTaskGroupProvider);
     final needsAttentionAsync = ref.watch(needsAttentionProvider);
     final recentAsync = ref.watch(recentActivityProvider);
+    // General Users only see Inward/Outward figures — EMD/FD tiles and the
+    // task-group chart come from modules they can't open.
+    final showRestricted = ref.watch(effectiveRoleProvider).canAccessRestrictedModules;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -42,18 +46,20 @@ class DashboardScreen extends ConsumerWidget {
                   StatTile(label: 'Total Outward', value: '${stats.totalOutward}'),
                   StatTile(label: "Today's Inward", value: '${stats.todayInward}'),
                   StatTile(label: "Today's Outward", value: '${stats.todayOutward}'),
-                  StatTile(
-                    label: 'EMD Pending Refund',
-                    value: formatCurrencyCompact(stats.emdPendingRefundAmount),
-                    deltaText: '${stats.emdPendingRefundCount} tenders awaiting refund',
-                    deltaTone: stats.emdPendingRefundCount > 0 ? StatDeltaTone.warn : null,
-                  ),
-                  StatTile(
-                    label: 'FD Maturing (30 days)',
-                    value: '${stats.fdMaturingSoonCount}',
-                    deltaText: '${formatCurrencyCompact(stats.fdMaturingSoonAmount)} total value',
-                    deltaTone: stats.fdMaturingSoonCount > 0 ? StatDeltaTone.warn : null,
-                  ),
+                  if (showRestricted) ...[
+                    StatTile(
+                      label: 'EMD Pending Refund',
+                      value: formatCurrencyCompact(stats.emdPendingRefundAmount),
+                      deltaText: '${stats.emdPendingRefundCount} tenders awaiting refund',
+                      deltaTone: stats.emdPendingRefundCount > 0 ? StatDeltaTone.warn : null,
+                    ),
+                    StatTile(
+                      label: 'FD Maturing (30 days)',
+                      value: '${stats.fdMaturingSoonCount}',
+                      deltaText: '${formatCurrencyCompact(stats.fdMaturingSoonAmount)} total value',
+                      deltaTone: stats.fdMaturingSoonCount > 0 ? StatDeltaTone.warn : null,
+                    ),
+                  ],
                 ],
               );
             },
@@ -65,11 +71,13 @@ class DashboardScreen extends ConsumerWidget {
           error: (err, _) => Text('Could not load dashboard: $err'),
         ),
         const SizedBox(height: 18),
-        activityAsync.maybeWhen(
-          data: (groups) => ActivityByTaskGroupChart(groups: groups),
-          orElse: () => const SizedBox.shrink(),
-        ),
-        const SizedBox(height: 18),
+        if (showRestricted) ...[
+          activityAsync.maybeWhen(
+            data: (groups) => ActivityByTaskGroupChart(groups: groups),
+            orElse: () => const SizedBox.shrink(),
+          ),
+          const SizedBox(height: 18),
+        ],
         LayoutBuilder(
           builder: (context, constraints) {
             final needsAttention = needsAttentionAsync.maybeWhen(data: (v) => v, orElse: () => const <NeedsAttentionItem>[]);

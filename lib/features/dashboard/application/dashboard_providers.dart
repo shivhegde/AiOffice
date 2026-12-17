@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/roles.dart';
 import '../../../core/utils/date_formatting.dart';
 import '../../inward_outward/application/io_providers.dart';
 import '../../inward_outward/domain/io_document.dart';
 import '../../inward_outward/domain/io_enums.dart';
 import '../../tender_emd/application/tender_providers.dart';
+import '../../users/application/user_providers.dart';
 import '../../tender_emd/domain/tender.dart';
 import '../../tender_emd/domain/tender_enums.dart';
 import '../../vehicle_insurance/application/vehicle_policy_providers.dart';
@@ -71,11 +73,20 @@ class NeedsAttentionItem {
 
 Iterable<AsyncValue<T>> _allLoaded<T>(List<AsyncValue<T>> values) => values;
 
+/// Tender-EMD, Work Orders & FD and Vehicle Insurance are Power User+
+/// ([AppRole.canAccessRestrictedModules]) and Firestore denies General
+/// Users reading them, so for those users the dashboard doesn't subscribe
+/// at all and treats them as empty.
+AsyncValue<List<T>> _restricted<T>(Ref ref, ProviderListenable<AsyncValue<List<T>>> provider) {
+  if (!ref.watch(effectiveRoleProvider).canAccessRestrictedModules) return AsyncValue.data(<T>[]);
+  return ref.watch(provider);
+}
+
 final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
   final inward = ref.watch(inwardListProvider);
   final outward = ref.watch(outwardListProvider);
-  final tenders = ref.watch(tenderListProvider);
-  final workOrders = ref.watch(workOrderListProvider);
+  final tenders = _restricted(ref, tenderListProvider);
+  final workOrders = _restricted(ref, workOrderListProvider);
 
   for (final v in _allLoaded([inward, outward, tenders, workOrders])) {
     if (v.isLoading) return const AsyncValue.loading();
@@ -110,8 +121,8 @@ final dashboardStatsProvider = Provider<AsyncValue<DashboardStats>>((ref) {
 final activityByTaskGroupProvider = Provider<AsyncValue<List<TaskGroupActivity>>>((ref) {
   final inward = ref.watch(inwardListProvider);
   final outward = ref.watch(outwardListProvider);
-  final tenders = ref.watch(tenderListProvider);
-  final workOrders = ref.watch(workOrderListProvider);
+  final tenders = _restricted(ref, tenderListProvider);
+  final workOrders = _restricted(ref, workOrderListProvider);
 
   for (final v in _allLoaded([inward, outward, tenders, workOrders])) {
     if (v.isLoading) return const AsyncValue.loading();
@@ -136,9 +147,9 @@ final activityByTaskGroupProvider = Provider<AsyncValue<List<TaskGroupActivity>>
 /// Phase 1's inward-only version now that Tender-EMD/Work Orders exist.
 final needsAttentionProvider = Provider<AsyncValue<List<NeedsAttentionItem>>>((ref) {
   final inward = ref.watch(inwardListProvider);
-  final tenders = ref.watch(tenderListProvider);
-  final workOrders = ref.watch(workOrderListProvider);
-  final vehiclePolicies = ref.watch(vehiclePolicyListProvider);
+  final tenders = _restricted(ref, tenderListProvider);
+  final workOrders = _restricted(ref, workOrderListProvider);
+  final vehiclePolicies = _restricted(ref, vehiclePolicyListProvider);
 
   for (final v in _allLoaded([inward, tenders, workOrders, vehiclePolicies])) {
     if (v.isLoading) return const AsyncValue.loading();

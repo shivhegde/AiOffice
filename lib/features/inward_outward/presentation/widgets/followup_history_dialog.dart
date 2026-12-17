@@ -142,7 +142,7 @@ class _FollowupHistoryDialogState extends ConsumerState<FollowupHistoryDialog> {
   Widget build(BuildContext context) {
     final doc = widget.document;
     final colors = context.appColors;
-    final canManage = ref.watch(effectiveRoleProvider).isAtLeast(AppRole.powerUser);
+    final canManage = ref.watch(effectiveRoleProvider).isAtLeast(AppRole.generalUser);
     final followupsAsync = ref.watch(ioFollowupsByDocumentProvider(doc.type));
 
     return Dialog(

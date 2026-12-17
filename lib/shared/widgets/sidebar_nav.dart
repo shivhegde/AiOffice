@@ -20,11 +20,14 @@ final List<NavGroup> appNavGroups = [
     label: 'Documents',
     entries: [NavEntry(route: '/inward-outward', label: 'Inward / Outward', icon: Icons.mail_outline_rounded)],
   ),
+  // Task Groups and Client Services are Power User+ (see
+  // AppRole.canAccessRestrictedModules); the router enforces the same
+  // minRole for direct URL entry.
   const NavGroup(
     label: 'Task Groups',
     entries: [
-      NavEntry(route: '/tender-emd', label: 'Tender-EMD', icon: Icons.diamond_outlined),
-      NavEntry(route: '/work-orders', label: 'Work Orders & FD', icon: Icons.description_outlined),
+      NavEntry(route: '/tender-emd', label: 'Tender-EMD', icon: Icons.diamond_outlined, minRole: AppRole.powerUser),
+      NavEntry(route: '/work-orders', label: 'Work Orders & FD', icon: Icons.description_outlined, minRole: AppRole.powerUser),
     ],
   ),
   const NavGroup(
@@ -41,8 +44,8 @@ final List<NavGroup> appNavGroups = [
   const NavGroup(
     label: 'Client Services',
     entries: [
-      NavEntry(route: '/vehicle-insurance', label: 'Vehicle Insurance', icon: Icons.shield_outlined),
-      NavEntry(route: '/epf', label: 'EPF Consultancy', icon: Icons.work_outline_rounded),
+      NavEntry(route: '/vehicle-insurance', label: 'Vehicle Insurance', icon: Icons.shield_outlined, minRole: AppRole.powerUser),
+      NavEntry(route: '/epf', label: 'EPF Consultancy', icon: Icons.work_outline_rounded, minRole: AppRole.powerUser),
     ],
   ),
   const NavGroup(
@@ -128,6 +131,8 @@ class _NavGroupSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Don't leave an empty heading when the role can open none of the group.
+    if (!group.entries.any((e) => role.isAtLeast(e.minRole))) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(

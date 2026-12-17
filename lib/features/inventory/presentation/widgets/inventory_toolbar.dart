@@ -22,7 +22,7 @@ class InventoryToolbar extends ConsumerWidget {
           ),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: FilledButton.icon(
             onPressed: () => InventoryFormSlideover.show(context),
             icon: const Icon(Icons.add, size: 16),

@@ -73,7 +73,7 @@ class _RowActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return RoleGate(
-      minRole: AppRole.powerUser,
+      minRole: AppRole.generalUser,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

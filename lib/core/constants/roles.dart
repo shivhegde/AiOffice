@@ -33,4 +33,14 @@ enum AppRole {
   };
 
   bool isAtLeast(AppRole other) => rank >= other.rank;
+
+  /// General User sees only Dashboard, Inward/Outward, Employees
+  /// (not Salary Details), Candidate Bank and Inventory. Tender-EMD,
+  /// Work Orders & FD, Vehicle Insurance and EPF Consultancy need
+  /// Power User+ (mirrored by `canManageDocuments()` in firestore.rules).
+  bool get canAccessRestrictedModules => isAtLeast(AppRole.powerUser);
+
+  /// EPF Consultancy's Reports tab (income and statistics) is
+  /// Manager+ only — Power Users get the Cases tab alone.
+  bool get canViewEpfReports => isAtLeast(AppRole.manager);
 }

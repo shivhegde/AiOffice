@@ -178,7 +178,7 @@ class _RowActions extends ConsumerWidget {
           ),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: IconButton(
             icon: const Icon(Icons.edit_outlined, size: 17),
             tooltip: 'Edit',
@@ -186,7 +186,7 @@ class _RowActions extends ConsumerWidget {
           ),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: IconButton(
             icon: const Icon(Icons.delete_outline, size: 17),
             tooltip: 'Delete',

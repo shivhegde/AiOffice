@@ -67,7 +67,7 @@ class InwardToolbar extends ConsumerWidget {
           label: const Text('Generate Report'),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: FilledButton.icon(
             onPressed: () => IoFormSlideover.show(context, type: IoType.inward),
             icon: const Icon(Icons.add, size: 16),
@@ -135,7 +135,7 @@ class OutwardToolbar extends ConsumerWidget {
           label: const Text('Generate Report'),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: FilledButton.icon(
             onPressed: () => IoFormSlideover.show(context, type: IoType.outward),
             icon: const Icon(Icons.add, size: 16),

@@ -20,6 +20,7 @@ import '../features/users/presentation/manage_users_screen.dart';
 import '../features/version_gate/presentation/app_version_settings_screen.dart';
 import '../features/work_orders/presentation/work_orders_screen.dart';
 import '../shared/widgets/app_shell.dart';
+import '../shared/widgets/sidebar_nav.dart';
 import 'go_router_refresh_stream.dart';
 
 /// `authStateChanges`-driven route protection per REQUIREMENTS.md §5:
@@ -40,9 +41,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn) return onLogin ? null : '/login';
       if (onLogin) return '/dashboard';
 
+      // Same minRole as the sidebar entry (admin pages, and the Power
+      // User+ modules General Users can't open).
+      final role = ref.read(currentAppUserProvider).value?.role ?? AppRole.generalUser;
       if (state.matchedLocation.startsWith('/admin')) {
-        final role = ref.read(currentAppUserProvider).value?.role ?? AppRole.generalUser;
         if (!role.isAtLeast(AppRole.admin)) return '/dashboard';
+      }
+      for (final group in appNavGroups) {
+        for (final entry in group.entries) {
+          if (entry.route == state.matchedLocation && !role.isAtLeast(entry.minRole)) return '/dashboard';
+        }
       }
       return null;
     },

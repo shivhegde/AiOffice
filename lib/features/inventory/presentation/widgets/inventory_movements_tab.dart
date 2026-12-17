@@ -61,7 +61,7 @@ class InventoryMovementsTab extends ConsumerWidget {
                       ],
                     ),
                     RoleGate(
-                      minRole: AppRole.powerUser,
+                      minRole: AppRole.generalUser,
                       child: FilledButton.icon(
                         onPressed: () => MovementFormSlideover.show(
                           context,
@@ -103,7 +103,7 @@ class InventoryMovementsTab extends ConsumerWidget {
                             DataCell(Text(m.createdByName)),
                             DataCell(
                               RoleGate(
-                                minRole: AppRole.powerUser,
+                                minRole: AppRole.generalUser,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -166,7 +166,7 @@ class _DeleteMovementButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return RoleGate(
-      minRole: AppRole.powerUser,
+      minRole: AppRole.generalUser,
       child: IconButton(
         icon: const Icon(Icons.delete_outline, size: 17),
         tooltip: 'Delete',

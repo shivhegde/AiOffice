@@ -84,7 +84,7 @@ class CandidateToolbar extends ConsumerWidget {
           ),
         ),
         RoleGate(
-          minRole: AppRole.powerUser,
+          minRole: AppRole.generalUser,
           child: FilledButton.icon(
             onPressed: () => CandidateFormSlideover.show(context),
             icon: const Icon(Icons.add, size: 16),

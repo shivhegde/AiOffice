@@ -20,6 +20,16 @@ service cloud.firestore {
       return activeRole() == 'admin' || activeRole() == 'manager' || activeRole() == 'power_user';
     }
     function isKnownUser() { return activeRole() != null; }
+    // general_user gets full create/edit/delete on the "open" modules only:
+    // Inward/Outward (+ followups), Employees (not salary), Candidate Bank
+    // and Inventory. Tender-EMD, Work Orders & FD, Vehicle Insurance, EPF
+    // and Departments stay canManageDocuments() for both read and write
+    // (see AppRole.canAccessRestrictedModules in lib/core/constants/roles.dart).
+    // Counters: general_user may only bump the sequences those open modules use.
+    function canBumpCounter(counterId) {
+      return canManageDocuments()
+          || (isKnownUser() && counterId.matches('^(inward|outward|emp|cand)_[0-9]{4}$'));
+    }
     // The Inward/Outward "Seen" acknowledgement is reserved for manager and
     // admin — power_user can manage documents but must not set or reset it.
     function canMarkSeen() {
@@ -48,42 +58,42 @@ service cloud.firestore {
 
     match /counters/{counterId} {
       allow read: if isKnownUser();
-      allow write: if canManageDocuments();
+      allow write: if canBumpCounter(counterId);
     }
 
     match /inward_outward_documents/{docId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid
                     && (canMarkSeen() || request.resource.data.get('seen', false) == false);
-      allow update: if canManageDocuments()
+      allow update: if isKnownUser()
                     && (canMarkSeen() || request.resource.data.get('seen', false) == resource.data.get('seen', false));
-      allow delete: if canManageDocuments();
+      allow delete: if isKnownUser();
     }
 
     // Followup entries for Inward/Outward documents, one doc per followup,
     // linked via `documentId` (see lib/features/inward_outward/domain/io_followup.dart).
     match /io_followups/{followupId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if canManageDocuments();
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isKnownUser();
     }
 
     match /tenders/{docId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
 
     match /work_orders/{docId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
 
     match /employees/{docId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if canManageDocuments();
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isKnownUser();
     }
 
     // Salary Payment Register — unlike the employee records themselves,
@@ -96,30 +106,30 @@ service cloud.firestore {
 
     match /candidates/{docId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if canManageDocuments();
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isKnownUser();
     }
 
     match /inventory_items/{docId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if canManageDocuments();
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isKnownUser();
     }
 
     match /inventory_movements/{docId} {
       allow read: if isKnownUser();
-      allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if canManageDocuments();
+      allow create: if isKnownUser() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isKnownUser();
     }
 
     match /vehicle_policies/{docId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
 
     match /epf_cases/{docId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
@@ -127,7 +137,7 @@ service cloud.firestore {
     // Followup entries for vehicle insurance policies, linked via `policyId`
     // (see lib/features/vehicle_insurance/domain/vehicle_followup.dart).
     match /vehicle_followups/{followupId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
@@ -135,7 +145,7 @@ service cloud.firestore {
     // Followup entries for EPF cases, one doc per followup, linked via
     // `caseId` (see lib/features/epf_consultancy/domain/epf_followup.dart).
     match /epf_followups/{followupId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
@@ -144,7 +154,7 @@ service cloud.firestore {
     // populated as users add new names via the Work Orders form's picker,
     // not curated up front.
     match /departments/{docId} {
-      allow read: if isKnownUser();
+      allow read: if canManageDocuments();
       allow create: if canManageDocuments() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if canManageDocuments();
     }
